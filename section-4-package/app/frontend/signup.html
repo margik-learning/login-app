@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up · Login app</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="signup">
+  <main class="card">
+    <h1>Create an account</h1>
+    <p id="message" class="message" hidden></p>
+    <form id="signup-form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <p id="email-error" class="field-error"></p>
+
+      <label for="displayName">Your name</label>
+      <input id="displayName" name="displayName" autocomplete="name" maxlength="50" required>
+      <p id="displayName-error" class="field-error"></p>
+
+      <label for="password">Password (15 to 64 characters)</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="15" maxlength="64" required>
+      <p class="hint">Tip: a few unrelated words, like "purple kettle running late".</p>
+      <p id="password-error" class="field-error"></p>
+
+      <button type="submit">Create account</button>
+    </form>
+    <p>Already have an account? <a href="login.html">Log in</a></p>
+  </main>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

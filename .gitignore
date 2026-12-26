@@ -8,3 +8,13 @@ Thumbs.db
 # Local secrets: never commit these
 .env
 *.env.local
+
+# Made by the course experiments
+target/
+node_modules/
+__pycache__/
+.terraform/
+terraform.tfvars
+*.tfstate*
+section-6-metrics/lab/backend/
+section-3-measure/langs/go/login-go

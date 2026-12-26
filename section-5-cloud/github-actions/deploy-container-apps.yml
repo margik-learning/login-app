@@ -1,0 +1,24 @@
+# .github/workflows/deploy-container-apps.yml: build in Azure Container Registry and update the container app.
+name: Deploy to Azure Container Apps
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}          # an app registration with a federated credential for this repo
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: az acr build --registry "${{ vars.ACR_NAME }}" --image "login-app:${{ github.sha }}" backend/
+      - run: |
+          az containerapp update --resource-group login-rg --name login-app \
+            --image "${{ vars.ACR_NAME }}.azurecr.io/login-app:${{ github.sha }}"

@@ -1,0 +1,7 @@
+# A first, naive Dockerfile. It works, but pathway section 4 explains what is wrong with it.
+FROM eclipse-temurin:21-jdk
+WORKDIR /app
+COPY . .
+RUN ./mvnw -B -q -DskipTests package
+ENV SPRING_PROFILES_ACTIVE=prod
+CMD java -jar target/login-app.jar

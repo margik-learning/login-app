@@ -1,0 +1,20 @@
+# Starts a Postgres database for local work: docker compose up -d
+# The data is kept in a Docker volume, so it survives restarts. "docker compose down -v" deletes it.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: loginapp
+      POSTGRES_USER: loginapp
+      POSTGRES_PASSWORD: loginapp   # local only; never use this password anywhere real
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loginapp -d loginapp"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  db-data:

@@ -1,0 +1,10 @@
+# Build output and IDE files: never commit these
+backend/target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+# Local secrets: never commit these
+.env
+*.env.local

@@ -1,0 +1,10 @@
+# Broken Dockerfile 1 (project "Fix five broken Dockerfiles"). Build from the backend folder:
+#   docker build -f ../broken-dockerfiles/Dockerfile.1 -t broken1 .
+FROM eclipse-temurin:21-jdk
+WORKDIR /app
+COPY . .
+ENV SPRING_DATASOURCE_PASSWORD=supersecret
+RUN chmod +x mvnw && ./mvnw -B -q -DskipTests package
+ENV SPRING_PROFILES_ACTIVE=prod
+EXPOSE 8080
+CMD java -jar target/login-app.jar

@@ -1,0 +1,19 @@
+# Broken Dockerfile 4. Build from the backend folder:
+#   docker build -f ../broken-dockerfiles/Dockerfile.4 -t broken4 .
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /app
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
+COPY src/ src/
+RUN ./mvnw -B -q -DskipTests package
+RUN jlink --add-modules java.base,java.sql,java.naming,java.management,java.instrument,jdk.unsupported \
+      --strip-debug --no-man-pages --no-header-files --output /jre
+
+FROM ubuntu:24.04
+COPY --from=build /jre /opt/jre
+COPY --from=build /app/target/login-app.jar /app/app.jar
+ARG SMTP_API_KEY=sk_live_example_123
+RUN echo "smtp key configured"
+ENV SPRING_PROFILES_ACTIVE=prod
+ENTRYPOINT ["/opt/jre/bin/java", "-jar", "/app/app.jar"]

@@ -1,0 +1,23 @@
+# Native image of the login app (section 4, topic "Native image packaging").
+# The build stage needs a lot of memory: on our 4-CPU test machine the build failed with 2 GB and 8 GB and
+# succeeded with 14 GB of memory (peak about 9 GB, about 6 minutes). Build it in CI or on a big machine, push the
+# image, and let the platform only run it.
+# The result is built as the WEB role. Profiles and conditions are fixed at build time, so this image cannot run
+# as the worker or the cleanup job (it exits with "No ServletContext set").
+FROM ghcr.io/graalvm/native-image-community:25 AS build
+WORKDIR /app
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
+COPY src/ src/
+RUN ./mvnw -B -Pnative -DskipTests native:compile
+
+# The binary needs glibc and zlib (libz.so.1). distroless/base-debian12 has no zlib and fails to start;
+# ubuntu:24.04 has both.
+FROM ubuntu:24.04
+RUN useradd --system --uid 10001 app
+COPY --from=build /app/target/login-app /app/login-app
+USER app
+ENV SPRING_PROFILES_ACTIVE=prod
+EXPOSE 8080
+ENTRYPOINT ["/app/login-app"]

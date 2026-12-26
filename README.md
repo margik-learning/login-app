@@ -136,6 +136,21 @@ Never write a real password in a file of this project. Type it into the settings
 
 ---
 
+## Files for sections 3 to 6
+
+The later sections of the pathway use more files. Each folder has its own short README.
+
+| Folder | What is in it |
+|---|---|
+| [section-3-measure](section-3-measure/) | Load tests, test users, and the same app in Python, Node.js, Go and Rust |
+| [section-4-package](section-4-package/) | The app with an email worker and a nightly job, platform settings, and five broken Dockerfiles to fix |
+| [section-5-cloud](section-5-cloud/) | Scripts for Google Cloud, AWS and Azure, and the Terraform files |
+| [section-6-metrics](section-6-metrics/) | A lab copy of the app with problems to find and fix |
+
+If you only want the login app, you can ignore them.
+
+---
+
 ## If something goes wrong
 
 - **"Cannot connect to the Docker daemon":** Docker is not running. Start it and try again.

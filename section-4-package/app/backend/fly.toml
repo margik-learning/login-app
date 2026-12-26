@@ -1,0 +1,41 @@
+# Fly.io configuration for the login app backend (pathway section 4).
+# Create the app once with:  fly launch --no-deploy   (then keep this file)   Deploy with:  fly deploy
+# Reference: https://fly.io/docs/reference/configuration/  (checked 2026-12-17)
+
+app = "login-app-api"            # must be unique on Fly.io: change it
+primary_region = "fra"           # pick the region closest to your users and your database
+kill_signal = "SIGTERM"          # Fly's default is SIGINT; Spring Boot shuts down gracefully on SIGTERM
+kill_timeout = 30                # seconds to finish requests before the machine is stopped hard
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  SPRING_PROFILES_ACTIVE = "prod"
+  PORT = "8080"
+  # Secrets are NOT written here. Set them with:
+  #   fly secrets set SPRING_DATASOURCE_URL=... SPRING_DATASOURCE_USERNAME=... SPRING_DATASOURCE_PASSWORD=...
+
+# Two kinds of machine from the same image. APP_ROLE picks the job (see LoginApplication.java).
+[processes]
+  web = "env APP_ROLE=web java org.springframework.boot.loader.launch.JarLauncher"
+  worker = "env APP_ROLE=worker java org.springframework.boot.loader.launch.JarLauncher"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"    # stop when idle, to save money
+  auto_start_machines = true     # start again on the next request
+  min_machines_running = 0
+  processes = ["web"]            # only web machines get HTTP traffic
+
+  [[http_service.checks]]
+    grace_period = "60s"         # a JVM needs time to start before the first check
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/actuator/health/readiness"
+
+[[vm]]
+  memory = "512mb"
+  cpus = 1

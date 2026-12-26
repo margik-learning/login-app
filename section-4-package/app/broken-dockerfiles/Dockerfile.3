@@ -1,0 +1,22 @@
+# Broken Dockerfile 3. Build from the backend folder:
+#   docker build -f ../broken-dockerfiles/Dockerfile.3 -t broken3 .
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /app
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
+COPY src/ src/
+RUN ./mvnw -B -q -DskipTests package
+RUN java -Djarmode=tools -jar target/login-app.jar extract --layers --launcher --destination extracted
+
+FROM eclipse-temurin:21-jre
+RUN useradd --system --uid 10001 app
+WORKDIR /app
+COPY --from=build /app/extracted/application/ ./
+COPY --from=build /app/extracted/snapshot-dependencies/ ./
+COPY --from=build /app/extracted/spring-boot-loader/ ./
+COPY --from=build /app/extracted/dependencies/ ./
+USER app
+ENV SPRING_PROFILES_ACTIVE=prod
+COPY start.sh /app/start.sh
+ENTRYPOINT ["/bin/sh", "/app/start.sh"]

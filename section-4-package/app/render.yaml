@@ -1,0 +1,83 @@
+# Render Blueprint for the login app (pathway section 4).
+# Render reads this file when you create a Blueprint from the repository (Dashboard: New > Blueprint).
+# Field reference: https://render.com/docs/blueprint-spec  (checked 2026-12-17)
+
+envVarGroups:
+  # Settings that the web service, the worker and the cron job all share.
+  - name: login-app-shared
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=75
+
+services:
+  # 1. The backend: website API, built from backend/Dockerfile. Free plan: sleeps after 15 minutes idle.
+  - type: web
+    name: login-app-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile      # relative to rootDir
+    healthCheckPath: /actuator/health/readiness
+    maxShutdownDelaySeconds: 30       # time between SIGTERM and SIGKILL (graceful shutdown)
+    autoDeployTrigger: commit
+    envVars:
+      - fromGroup: login-app-shared
+      - key: SPRING_DATASOURCE_URL       # jdbc:postgresql://HOST/DB?sslmode=require
+        sync: false                      # Render asks you for the value; it is never stored in Git
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: APP_RESET_LINK_BASE         # the frontend's address, e.g. https://login-app-site.onrender.com
+        sync: false
+
+  # 2. The frontend: plain files, no build step. /api/* is passed to the backend, so cookies stay same-site.
+  - type: web
+    name: login-app-site
+    runtime: static
+    rootDir: frontend
+    buildCommand: ""
+    staticPublishPath: .
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://login-app-api.onrender.com/api/*   # change to your backend's address
+
+  # 3. The email worker: same image, APP_ROLE=worker. Workers are not on Render's free plan.
+  - type: worker
+    name: login-app-worker
+    runtime: docker
+    plan: 0.5c-512mb                  # a paid plan: check current plan IDs in the Blueprint docs
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - fromGroup: login-app-shared
+      - key: APP_ROLE
+        value: worker
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+
+  # 4. The nightly cleanup: same image, APP_ROLE=cleanup, 03:00 UTC. Cron jobs are not on the free plan either.
+  - type: cron
+    name: login-app-cleanup
+    runtime: docker
+    plan: 0.5c-512mb
+    schedule: "0 3 * * *"
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - fromGroup: login-app-shared
+      - key: APP_ROLE
+        value: cleanup
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false

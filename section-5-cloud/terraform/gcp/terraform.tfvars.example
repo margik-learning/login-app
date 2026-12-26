@@ -1,0 +1,4 @@
+project_id      = "login-app-123456"
+region          = "europe-west1"
+image           = "europe-west1-docker.pkg.dev/login-app-123456/apps/login-app:v1"
+frontend_origin = "https://my-login.netlify.app"

@@ -1,0 +1,2 @@
+date,what_changed,app_version,java_or_runtime_version,image_tag,cpus,memory_mb,swap_off,run_number,startup_ms,idle_mb,busy_mb,peak_mb,warmup_slices,me_rps_warm,me_p95_ms,logins_per_s,login_p95_ms,cpu_ms_per_login,failed_requests,how_it_ended,notes
+2026-12-17,baseline (no flags),section 1 FINAL,Java 21,login-app:local,1,512,yes,1,12274,249.5,326.9,339.6,"269 343 519 ...",3086,46.8,13.57,293.9,73.8,0,running,example row from our test run
