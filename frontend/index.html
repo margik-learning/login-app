@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home · Login app</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+  <main class="card">
+    <h1>Login app</h1>
+    <p id="message" class="message" hidden></p>
+    <section id="logged-out" hidden>
+      <p>A small app to learn how sign-up and log-in really work.</p>
+      <p><a class="button" href="signup.html">Create an account</a> <a href="login.html">Log in</a></p>
+    </section>
+    <section id="logged-in" hidden>
+      <p id="greeting"></p>
+      <p><a class="button" href="profile.html">Go to my profile</a></p>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

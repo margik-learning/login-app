@@ -1,0 +1,4 @@
+# Keep Unix line endings in scripts, also on Windows. Otherwise "docker build" fails with "mvnw: not found".
+*.sh   text eol=lf
+mvnw   text eol=lf
+*.cmd  text eol=crlf
